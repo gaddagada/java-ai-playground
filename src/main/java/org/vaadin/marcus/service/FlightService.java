@@ -3,6 +3,8 @@ package org.vaadin.marcus.service;
 import org.springframework.stereotype.Service;
 import org.vaadin.marcus.data.*;
 
+import dev.langchain4j.agent.tool.Tool;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,7 +59,7 @@ public class FlightService {
     public List<BookingDetails> getBookings() {
         return db.getBookings().stream().map(this::toBookingDetails).toList();
     }
-
+    @Tool
     private Booking findBooking(String bookingNumber, String firstName, String lastName) {
         return db.getBookings().stream()
                 .filter(b -> b.getBookingNumber().equalsIgnoreCase(bookingNumber))
@@ -67,11 +69,13 @@ public class FlightService {
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
     }
 
+    @Tool
     public BookingDetails getBookingDetails(String bookingNumber, String firstName, String lastName) {
         var booking = findBooking(bookingNumber, firstName, lastName);
         return toBookingDetails(booking);
     }
 
+    @Tool
     public void changeBooking(String bookingNumber, String firstName, String lastName,
                               LocalDate newFlightDate, String newDepartureAirport, String newArrivalAirport) {
         var booking = findBooking(bookingNumber, firstName, lastName);
@@ -82,7 +86,7 @@ public class FlightService {
         booking.setFrom(newDepartureAirport);
         booking.setTo(newArrivalAirport);
     }
-
+    @Tool
     public void cancelBooking(String bookingNumber, String firstName, String lastName) {
         var booking = findBooking(bookingNumber, firstName, lastName);
         if (booking.getDate().isBefore(LocalDate.now().plusDays(2))) {
